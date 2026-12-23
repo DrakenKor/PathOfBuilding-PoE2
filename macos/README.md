@@ -49,6 +49,7 @@ All must pass before anything is published:
 | headless | PoB starts and opens a build with our C modules, without a window |
 | boot | The signed app, started like Finder does on a Mac that never had it, draws every tab |
 | update | The signed app with the previous version installed updates itself, restarts, and ends up with exactly the new files |
+| newer host | When the published version needs a newer app, the app says so and updates nothing |
 
 After publishing, the update test runs once more against GitHub.
 

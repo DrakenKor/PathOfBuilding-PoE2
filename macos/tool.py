@@ -412,7 +412,7 @@ def test_boot(app, screenshot_to=None):
 
 
 @contextlib.contextmanager
-def serve(tree, branch):
+def serve(tree, branch, native=None):
     """The published branch as it will be, on localhost."""
     with tempfile.TemporaryDirectory(dir=WORK / "tmp") as tmp:
         root = Path(tmp) / f"macos-{branch}"
@@ -428,6 +428,10 @@ def serve(tree, branch):
         base = f"http://127.0.0.1:{server.server_port}"
         (root / "manifest.xml").unlink()
         (root / "manifest.xml").write_text((tree / "manifest.xml").read_text().replace(f"{RAW}/{REPO}", base))
+        if native:
+            (root / "macos").unlink()
+            (root / "macos/host").mkdir(parents=True)
+            (root / "macos/host/VERSION").write_text(f"{native}\n")
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
             yield base
@@ -467,23 +471,49 @@ def test_update(app, old_tree, new_manifest, branch="master", base=None):
             f"{len(removed)} deleted, restarted, nothing left to update")
 
 
+def test_newer_host(app, tree, branch):
+    """When the published tree needs a newer app, say so and update nothing."""
+    with serve(tree, branch, host_version(tree) + 1) as base, \
+            tempfile.TemporaryDirectory(dir=WORK / "tmp") as tmp:
+        home = Path(tmp)
+        src = home / RUNTIME_DIR / "src"
+        install_src(tree, (tree / "manifest.xml").read_text(), src, branch)
+        local = src / "manifest.xml"
+        local.write_text(local.read_text().replace(f"{RAW}/{REPO}", base))
+        shutil.copyfile(app / "Contents/Resources/version.txt", src.parent / ".bundle_version")
+        launch(app, home, "newhost", 60)
+        if (src / "Update").exists():
+            raise Failure("it downloaded an update anyway")
+    return "offers the download page, updates nothing"
+
+
+@contextlib.contextmanager
+def app_copy(app):
+    """For the app tests to run at once: each finds and stops its app by path."""
+    folder = Path(tempfile.mkdtemp(prefix="app-", dir=WORK / "tmp"))
+    try:
+        run("cp", "-cR", app, folder)
+        yield folder / app.name
+    finally:
+        shutil.rmtree(folder)
+
+
 def test_all(app, tree, old_tree, branch="master", screenshot_to=None):
     """Everything that decides whether a version may be published."""
     def update():
-        with serve(tree, branch) as base:
-            # A copy, because the app tests find and stop their app by its path.
-            copy = Path(tempfile.mkdtemp(prefix="app-", dir=WORK / "tmp"))
-            try:
-                run("cp", "-cR", app, copy)
-                return test_update(copy / app.name, old_tree, (tree / "manifest.xml").read_text(), branch, base)
-            finally:
-                shutil.rmtree(copy)
+        with serve(tree, branch) as base, app_copy(app) as copy:
+            return test_update(copy, old_tree, (tree / "manifest.xml").read_text(), branch, base)
+
+    def newer_host():
+        with app_copy(app) as copy:
+            return test_newer_host(copy, tree, branch)
 
     tests = {
         "manifest": lambda: test_manifest(tree),
         "parse": lambda: test_parse(app, tree),
         "headless": lambda: test_headless(app, tree),
         "boot": lambda: test_boot(app, screenshot_to),
+        "newer host": newer_host,
         "update": update,
     }
     failures = []

@@ -4,6 +4,7 @@
 --
 --   POB_MAC_TEST_MODE=boot     start, build a character, exercise the host API
 --   POB_MAC_TEST_MODE=update   take the update on offer, restart, check again
+--   POB_MAC_TEST_MODE=newhost  be told that the update needs a newer app
 --
 -- The update restarts Lua, so this file runs twice in that mode; which half it
 -- is in is read back from the report.
@@ -122,6 +123,10 @@ function launch:OnFrame(...)
 	local err = PCall(function()
 		if mode == "update" then
 			updateStep()
+		elseif mode == "newhost" then
+			check(not checked, "the update check ran although it needs a newer app")
+			local popup = main.popups[1]
+			if popup and popup.title == "New App Version" then finish(true) end
 		elseif frame % 5 == 0 then
 			step = step + 1
 			bootSteps[step]()
