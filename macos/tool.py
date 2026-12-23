@@ -339,7 +339,7 @@ def test_manifest(tree):
 def lua(app, tree, script, cwd, **kw):
     src = app / "Contents/Resources/src"
     env = {k: v for k, v in os.environ.items() if k != "CI"}
-    env.update(LUA_PATH=f"{src}/lua/?.lua;{src}/lua/?/init.lua",
+    env.update(LUA_PATH=f"{src}/lua/?.lua;{src}/lua/?/init.lua;{src}/?.lua",
                LUA_CPATH=f"{app}/Contents/MacOS/?.dylib")
     out = run(ensure_host(tree) / "luajit", tree / "macos/tests" / script, cwd=cwd, env=env, **kw)
     return out.strip().splitlines()[-1]

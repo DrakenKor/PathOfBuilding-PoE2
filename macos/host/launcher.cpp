@@ -115,7 +115,9 @@ static int Run()
     setenv("POB_MAC_USER_DIR", root.c_str(), 1);
     setenv("POB_MAC_HOST_VERSION", ReadText(resources / "host_version.txt").c_str(), 1);
     setenv("SSL_CERT_FILE", (resources / "cacert.pem").c_str(), 1);
-    setenv("LUA_PATH", (src / "lua/?.lua").string().append(";").append(src / "lua/?/init.lua").c_str(), 1);
+    // Libraries, then PoB's own files, some of which it loads with require.
+    const std::string base = src.string();
+    setenv("LUA_PATH", (base + "/lua/?.lua;" + base + "/lua/?/init.lua;" + base + "/?.lua").c_str(), 1);
     setenv("LUA_CPATH", (bin / "?.dylib").c_str(), 1);
 
     // GLFW later opens these by bare name, which only succeeds if they are
