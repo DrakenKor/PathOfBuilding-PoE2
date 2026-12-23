@@ -399,7 +399,7 @@ def test_boot(app, screenshot_to=None):
     """First launch on a Mac that never had the app."""
     with tempfile.TemporaryDirectory(dir=WORK / "tmp") as tmp:
         home = Path(tmp)
-        values = launch(app, home, "boot", 120, bool(screenshot_to))
+        values = launch(app, home, "boot", 60, bool(screenshot_to))
         if not values["userPath"].startswith(str(home)):
             raise Failure(f"user data went to {values['userPath']}")
         if screenshot_to:
@@ -454,7 +454,7 @@ def test_update(app, old_tree, new_manifest, branch="master", base=None):
         old, new = manifest_files(old_manifest), manifest_files(new_manifest)
         changed = [n for n in new if n not in old or old[n][1] != new[n][1]]
         removed = [n for n in old if n not in new]
-        values = launch(app, home, "update", 300)
+        values = launch(app, home, "update", 300 if not base else 90)
         if (values["updatedFrom"], values["updatedTo"]) != (version_of(old_manifest), version_of(new_manifest)):
             raise Failure(f"wrong versions: {values}")
         bad = bad_files(new_manifest, lambda name, _: src / name)

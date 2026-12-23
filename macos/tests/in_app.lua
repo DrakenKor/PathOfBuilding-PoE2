@@ -24,12 +24,15 @@ local function reported(key)
 end
 report("started", mode)
 
--- The engine stops drawing a window without focus unless a sub-script runs.
+-- The engine stops drawing a window without focus unless a sub-script runs. It
+-- ends them through a debug hook, which compiled code would not call.
 LaunchSubScript([[
+	jit.off()
 	local socket = require("socket")
-	while true do socket.sleep(0.2) Alive() end
-]], "", "Alive")
-function Alive() end
+	while true do
+		socket.sleep(0.1)
+	end
+]], "", "")
 
 local done = false
 local function finish(ok, why)
