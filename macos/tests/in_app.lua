@@ -22,6 +22,15 @@ local function reported(key)
 	if f then f:close() end
 	return ("\n" .. text):match("\n" .. key .. "=([^\n]*)")
 end
+report("started", mode)
+
+-- The engine stops drawing a window without focus unless a sub-script runs.
+LaunchSubScript([[
+	local socket = require("socket")
+	while true do socket.sleep(0.2) Alive() end
+]], "", "Alive")
+function Alive() end
+
 local done = false
 local function finish(ok, why)
 	if done then return end

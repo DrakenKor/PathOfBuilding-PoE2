@@ -365,7 +365,9 @@ def launch(app, home, mode, timeout, screenshot=False):
     runtime would kill can survive.
     """
     report = home / "report.txt"
-    env = dict(HOME=home, POB_MAC_TEST=HERE / "tests/in_app.lua", POB_MAC_TEST_MODE=mode, POB_MAC_TEST_OUT=report)
+    # Not from this checkout: in ~/Documents it would make macOS ask the user.
+    script = shutil.copy(HERE / "tests/in_app.lua", home)
+    env = dict(HOME=home, POB_MAC_TEST=script, POB_MAC_TEST_MODE=mode, POB_MAC_TEST_OUT=report)
     if screenshot:
         env["POB_MAC_TEST_SCREENSHOT"] = 1
     crashes = crash_reports()
@@ -376,8 +378,8 @@ def launch(app, home, mode, timeout, screenshot=False):
     def running():
         return subprocess.run(["pgrep", "-f", re.escape(binary)], capture_output=True).returncode == 0
 
-    values, gone, deadline = {}, 0, time.time() + timeout
-    while time.time() < deadline:
+    values, gone, started = {}, 0, time.time()
+    while time.time() - started < (timeout if values else min(timeout, 45)):
         time.sleep(1)
         if report.exists():
             values = dict(line.split("=", 1) for line in report.read_text().splitlines() if "=" in line)
@@ -389,7 +391,7 @@ def launch(app, home, mode, timeout, screenshot=False):
         return values
     tail = "".join((home / n).read_text(errors="replace")[-1500:] for n in ("stdout.txt", "stderr.txt") if (home / n).exists())
     why = values.get("reason") or ("crashed: " + ", ".join(crash_reports() - crashes) if crash_reports() - crashes
-                                  else "exited early" if gone else f"no result within {timeout} s")
+                                  else "exited early" if gone else f"no result after {time.time() - started:.0f} s")
     raise Failure(f"app test '{mode}': {why}\nreport: {values}\n{tail}")
 
 
@@ -468,7 +470,13 @@ def test_all(app, tree, old_tree, branch="master", screenshot_to=None):
     """Everything that decides whether a version may be published."""
     def update():
         with serve(tree, branch) as base:
-            return test_update(app, old_tree, (tree / "manifest.xml").read_text(), branch, base)
+            # A copy, because the app tests find and stop their app by its path.
+            copy = Path(tempfile.mkdtemp(prefix="app-", dir=WORK / "tmp"))
+            try:
+                run("cp", "-cR", app, copy)
+                return test_update(copy / app.name, old_tree, (tree / "manifest.xml").read_text(), branch, base)
+            finally:
+                shutil.rmtree(copy)
 
     tests = {
         "manifest": lambda: test_manifest(tree),
@@ -477,13 +485,11 @@ def test_all(app, tree, old_tree, branch="master", screenshot_to=None):
         "boot": lambda: test_boot(app, screenshot_to),
         "update": update,
     }
-    # The app tests each need a copy: they find and stop their app by its path.
     failures = []
-    with concurrent.futures.ThreadPoolExecutor(3) as pool:
-        futures = {pool.submit(t): name for name, t in tests.items() if name != "update"}
+    with concurrent.futures.ThreadPoolExecutor(len(tests)) as pool:
+        futures = {pool.submit(t): name for name, t in tests.items()}
         for future in concurrent.futures.as_completed(futures):
             failures += report_test(futures[future], future.result)
-    failures += report_test("update", tests["update"])
     if failures:
         raise Failure("tests failed: " + ", ".join(failures))
 
