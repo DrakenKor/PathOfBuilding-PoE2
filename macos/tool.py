@@ -454,7 +454,8 @@ def test_update(app, old_tree, new_manifest, branch="master", base=None):
         old, new = manifest_files(old_manifest), manifest_files(new_manifest)
         changed = [n for n in new if n not in old or old[n][1] != new[n][1]]
         removed = [n for n in old if n not in new]
-        values = launch(app, home, "update", 300 if not base else 90)
+        # Each check hashes all 540 MB in Lua, so this really takes minutes.
+        values = launch(app, home, "update", 240 if base else 400)
         if (values["updatedFrom"], values["updatedTo"]) != (version_of(old_manifest), version_of(new_manifest)):
             raise Failure(f"wrong versions: {values}")
         bad = bad_files(new_manifest, lambda name, _: src / name)
