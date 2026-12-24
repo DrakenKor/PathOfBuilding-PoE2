@@ -1,5 +1,15 @@
 # Changelog
 
+## [beta](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/tree/beta) (2026/12/22)
+
+[Full Changelog](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/compare/v0.27.0...beta)
+
+
+## What's Changed
+### Fixed Bugs
+- Fix importing item-triggered skills with socketed supports [\#2979](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/pull/2979) ([Samusia](https://github.com/Samusia))
+
+
 ## [v0.27.0](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/tree/v0.27.0) (2026/12/20)
 
 [Full Changelog](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/compare/v0.26.0...v0.27.0)

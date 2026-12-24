@@ -1,11 +1,11 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <PoBVersion>
-	<Version number="0.27.0" />
+	<Version number="0.27.0-4ca8cb203" />
 	<Source part="default" url="https://raw.githubusercontent.com/DrakenKor/PathOfBuilding-PoE2/macos-{branch}/" />
 	<Source part="shared" url="https://raw.githubusercontent.com/DrakenKor/PathOfBuilding-PoE2/macos-{branch}/runtime/" />
 	<Source part="program" url="https://raw.githubusercontent.com/DrakenKor/PathOfBuilding-PoE2/macos-{branch}/src/" />
 	<Source part="tree" url="https://raw.githubusercontent.com/DrakenKor/PathOfBuilding-PoE2/macos-{branch}/src/" />
-	<File name="changelog.txt" part="default" sha1="d9909989dbc9d6ed371650d13cdeac91e4179d8d" />
+	<File name="changelog.txt" part="default" sha1="b18a3b3d565b301efbbab0d30eb094f1190c71f7" />
 	<File name="help.txt" part="default" sha1="5d25d243bee80902be94305994b32e3c5d507c67" />
 	<File name="LICENSE.md" part="default" sha1="e81bd01e60cdf8646f3308ec71fa0e8e638d544e" />
 	<File name="Assets/ascendancypassiveheaderleft.png" part="program" sha1="c1c73a71cc742de4f2964da78e9ed8841ab7039d" />
@@ -135,7 +135,7 @@
 	<File name="Classes/FolderListControl.lua" part="program" sha1="3ecda11e69a764123c8a7cd3800f5ec28f2e56eb" />
 	<File name="Classes/GemSelectControl.lua" part="program" sha1="7b28ac067ebc58e3aa624d6cd8589a54a5153080" />
 	<File name="Classes/GemTooltip.lua" part="program" sha1="248cccc6410f8a14cd67a0094951144380c42ba0" />
-	<File name="Classes/ImportTab.lua" part="program" sha1="231db4208d5a2986c82c18e6e40cbc3bbb2eb091" />
+	<File name="Classes/ImportTab.lua" part="program" sha1="29311bb38552a843f3ed5a734502a6400c490f65" />
 	<File name="Classes/Item.lua" part="program" sha1="da3f1fedb115eaf692c48c3edcda2e4c313dfe7a" />
 	<File name="Classes/ItemDBControl.lua" part="program" sha1="b5717160cf15b123402ff1a6452f301b79532681" />
 	<File name="Classes/ItemListControl.lua" part="program" sha1="f2b0b460e44f4db660e3e32889fddea7862e69d7" />

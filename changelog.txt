@@ -1,3 +1,8 @@
+VERSION[beta][2026/12/22]
+
+--- Fixed Bugs ---
+* Fix importing item-triggered skills with socketed supports (Samusia)
+
 VERSION[0.27.0][2026/12/20]
 
 --- New to Path of Building ---
